@@ -1,0 +1,274 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design Tokens ──────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* Backgrounds */
+    --bg-base: #090A0F;
+    --bg-elevated: #12131A;
+    --bg-overlay: #1A1B24;
+    --bg-subtle: #0D0E15;
+
+    /* Accents */
+    --accent-green: #00E676;
+    --accent-green-dim: #00C853;
+    --accent-green-glow: rgba(0, 230, 118, 0.15);
+    --accent-red: #FF3D00;
+    --accent-red-dim: #DD2C00;
+    --accent-red-glow: rgba(255, 61, 0, 0.15);
+    --accent-purple: #7000FF;
+    --accent-purple-dim: #5500CC;
+    --accent-purple-glow: rgba(112, 0, 255, 0.15);
+
+    /* Text */
+    --text-primary: #F0F2F5;
+    --text-secondary: #8B8FA8;
+    --text-muted: #4A4D5E;
+
+    /* Borders */
+    --border-default: rgba(255, 255, 255, 0.06);
+    --border-subtle: rgba(255, 255, 255, 0.04);
+    --border-strong: rgba(255, 255, 255, 0.12);
+
+    /* shadcn/ui compat */
+    --background: 0 0% 4%;
+    --foreground: 220 14% 96%;
+    --card: 230 15% 8%;
+    --card-foreground: 220 14% 96%;
+    --popover: 230 14% 10%;
+    --popover-foreground: 220 14% 96%;
+    --primary: 151 100% 45%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 230 15% 8%;
+    --secondary-foreground: 220 14% 96%;
+    --muted: 230 14% 10%;
+    --muted-foreground: 230 12% 55%;
+    --accent: 230 14% 10%;
+    --accent-foreground: 220 14% 96%;
+    --destructive: 14 100% 50%;
+    --destructive-foreground: 220 14% 96%;
+    --border: 230 15% 12%;
+    --input: 230 15% 12%;
+    --ring: 151 100% 45%;
+    --radius: 0.5rem;
+  }
+}
+
+/* ─── Base Reset ────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-inter), system-ui, sans-serif;
+    min-height: 100dvh;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-base);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Selection */
+  ::selection {
+    background: rgba(0, 230, 118, 0.2);
+    color: var(--text-primary);
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ─── Utility Classes ──────────────────────────────────────── */
+@layer utilities {
+  /* Glass card */
+  .glass {
+    background: rgba(18, 19, 26, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-default);
+  }
+
+  .glass-subtle {
+    background: rgba(9, 10, 15, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Glow text */
+  .text-glow-green {
+    text-shadow: 0 0 20px rgba(0, 230, 118, 0.5);
+  }
+
+  .text-glow-red {
+    text-shadow: 0 0 20px rgba(255, 61, 0, 0.5);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #F0F2F5 0%, #8B8FA8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-text-green {
+    background: linear-gradient(135deg, #00E676 0%, #00C853 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Grid background */
+  .bg-grid {
+    background-image: var(--tw-gradient-stops),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: auto, 40px 40px, 40px 40px;
+  }
+
+  /* Shimmer loading effect */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.08) 50%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Ticker pause on hover */
+  .ticker-wrap:hover .ticker-inner {
+    animation-play-state: paused;
+  }
+}
+
+/* ─── rehype-pretty-code blocks ────────────────────────────── */
+[data-rehype-pretty-code-figure] {
+  margin: 1.25rem 0;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border-default);
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+
+[data-rehype-pretty-code-figure] pre {
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  background: transparent !important;
+}
+
+[data-rehype-pretty-code-figure] code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #e2e4e9;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: inherit;
+}
+
+[data-line-highlighted] {
+  background: rgba(0, 230, 118, 0.06);
+  border-left: 2px solid #00E676;
+  padding-left: calc(1.25rem - 2px);
+  margin: 0 -1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* Code block title bar */
+[data-rehype-pretty-code-title] {
+  padding: 0.5rem 1rem;
+  font-size: 0.7rem;
+  font-family: var(--font-jetbrains-mono), monospace;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-overlay);
+}
+
+/* ─── Ticker ───────────────────────────────────────────────── */
+@keyframes ticker {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ─── Motion Preferences ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Typography Overrides ─────────────────────────────────── */
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  code {
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 0.875em;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+  }
+}

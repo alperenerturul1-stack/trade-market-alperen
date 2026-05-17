@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth (Better Auth compatible) ──────────────────────────
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  name          String?
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  subscription  Subscription?
+  discord       DiscordConnection?
+  devices       Device[]
+  license       License?
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String  @id @default(cuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  idToken               String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user                  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// ─── Subscriptions ──────────────────────────────────────────
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  LIFETIME
+}
+
+enum PlanId {
+  STARTER
+  PRO
+  LIFETIME
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String             @unique
+  planId               PlanId
+  status               SubscriptionStatus @default(TRIALING)
+  stripeCustomerId     String?            @unique
+  stripeSubscriptionId String?            @unique
+  stripePriceId        String?
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+  trialEndsAt          DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([stripeCustomerId])
+  @@map("subscriptions")
+}
+
+// ─── Discord ─────────────────────────────────────────────────
+
+model DiscordConnection {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  discordId     String   @unique
+  username      String
+  discriminator String   @default("0")
+  avatar        String?
+  email         String?
+  accessToken   String
+  refreshToken  String?
+  tokenExpiresAt DateTime?
+  guildRoleAssigned Boolean @default(false)
+  connectedAt   DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([discordId])
+  @@map("discord_connections")
+}
+
+// ─── Desktop App ─────────────────────────────────────────────
+
+enum DeviceStatus {
+  ACTIVE
+  REVOKED
+  SUSPENDED
+}
+
+model Device {
+  id           String       @id @default(cuid())
+  userId       String
+  fingerprint  String       @unique
+  name         String?
+  platform     String?
+  appVersion   String?
+  status       DeviceStatus @default(ACTIVE)
+  lastSeenAt   DateTime?
+  registeredAt DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([fingerprint])
+  @@map("devices")
+}
+
+model License {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  key         String   @unique @default(cuid())
+  isActive    Boolean  @default(true)
+  maxDevices  Int      @default(2)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([key])
+  @@map("licenses")
+}
+
+// ─── Rate Limiting ────────────────────────────────────────────
+
+model RateLimit {
+  id          String   @id @default(cuid())
+  identifier  String
+  endpoint    String
+  requests    Int      @default(1)
+  windowStart DateTime @default(now())
+
+  @@unique([identifier, endpoint])
+  @@index([identifier])
+  @@map("rate_limits")
+}
